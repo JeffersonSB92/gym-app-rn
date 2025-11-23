@@ -19,12 +19,16 @@ export const styles = StyleSheet.create({
       paddingRight: 24,
       paddingLeft: 24,
       marginBottom: 24,
-      marginTop: 24
     },
   
     button: {
       width: 200,
       backgroundColor: "#FFF",
     },
+    empty: {
+    fontSize: 16,
+    color: "#808080",
+    textAlign: "center",
+    }
   });
   

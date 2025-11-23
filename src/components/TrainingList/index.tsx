@@ -1,84 +1,135 @@
-import { Text, View, FlatList } from "react-native";
+import { Text, View, FlatList, Alert } from "react-native";
 import { styles } from "./style";
 import { Button } from "../Buton";
 import { Item } from "../Item";
 import { Input } from "../Input";
 
-export function TrainingList() {
-    let exerciceLists = [
-        {
-            title: "Supino Máquina",
-            reps: "3X15",
-            kilos: 40,
-        },
-        {
-            title: "Voador",
-            reps: "3X15",
-            kilos: 0,
-        },
-        {
-            title: "Puxada Frente",
-            reps: "3X15",
-            kilos: 0,
-        },
-        {
-            title: "Remada Baixa",
-            reps: "3X15",
-            kilos: 0,
-        },
-        {
-            title: "Elevação Lateral",
-            reps: "3X10",
-            kilos: 0,
-        },
-        {
-            title: "Rosca Direta",
-            reps: "3X15",
-            kilos: 0,
-        },
-        {
-            title: "Rosca Tríceps",
-            reps: "3X15",
-            kilos: 0,
-        },
-        {
-            title: "Extensora",
-            reps: "3X15",
-            kilos: 0,
-        },
-        {
-            title: "Leg Press Horizontal",
-            reps: "3X15",
-            kilos: 0,
-        },
-        {
-            title: "Panturrilha em Pé",
-            reps: "3X10",
-            kilos: 0,
-       },
-    ]
-    return (
-        <View style={styles.container}>
-            <View>
-                <Input style={{ borderColor: "#000", borderWidth:0.51, marginLeft: 24, marginRight: 24, borderRadius: 6}} placeholder="Nome do Exercício" />
-                <View style={{ flexDirection: "row", flex:1, gap: 6, paddingLeft: 24, paddingRight: 30, marginTop: 12, marginBottom: 24 }}>
-                    <Input style={{ borderColor: "#000", borderWidth:0.51, borderRadius: 6, width: "50%"}} placeholder="Repetições" />
-                    <Input style={{ borderColor: "#000", borderWidth:0.51, borderRadius: 6, width: "50%"}} placeholder="Peso" />
-                </View>
-            </View>
-            <View style={styles.buttonWrapper}>
-                <Button title="Adicionar Exercício" />
-                <Button title="Limpar" />
-            </View>
-            <FlatList
-                data={exerciceLists}
-                keyExtractor={(item) => item.title}
-                renderItem={({item}) => (
-                    <Item title={item.title} reps={item.reps} kilo={item.kilos} />
-                )}
-            >
+import { exercicesStorage, ExerciceStorage } from "@/storage/exercicesStorage";
+import { useState, useEffect } from "react";
 
-            </FlatList>            
+export function TrainingList() {
+  const [items, setItems] = useState<ExerciceStorage[]>([]);
+  const [title, setTitle] = useState("");
+  const [reps, setReps] = useState("");
+  const [kilos, setKilos] = useState("");
+
+  useEffect(() => {
+    getData();
+  }, []);
+
+  async function getData() {
+    const data = await exercicesStorage.get();
+    setItems(data);
+  }
+
+  async function handleAdd() {
+    if (!title.trim()) {
+      return Alert.alert("Adicionar", "Informe a descrição para adicionar.");
+    }
+
+    const newItem = {
+      id: Math.random().toString(36).substring(2),
+      title,
+      reps,
+      kilos,
+    };
+
+    const updated = await exercicesStorage.add(newItem);
+    setItems(updated); // <-- ATUALIZA A LISTA NA TELA
+
+    setTitle("");
+    setReps("");
+    setKilos("");
+  }
+
+    async function handleRemove(id: string) {
+    try {
+      await exercicesStorage.remove(id)
+      const updated = await exercicesStorage.get();
+      setItems(updated);
+    } catch (err) {
+      console.log(err)
+      Alert.alert("Remover", "Não foi possível remover o item.")
+    }
+  }
+
+  async function onClear() {
+    try {
+      await exercicesStorage.clear();
+      setItems([]);
+    } catch (err) {
+      console.log(err);
+      Alert.alert("Erro", "Não foi possível remover todos os exercícios.");
+    }
+  }
+  return (
+    <View style={styles.container}>
+      <View>
+        <Input
+          style={{
+            borderColor: "#000",
+            borderWidth: 0.51,
+            marginLeft: 24,
+            marginRight: 24,
+            borderRadius: 6,
+          }}
+          placeholder="Nome do Exercício"
+          onChangeText={setTitle}
+          value={title}
+        />
+        <View
+          style={{
+            flexDirection: "row",
+            gap: 6,
+            paddingLeft: 24,
+            paddingRight: 30,
+            marginTop: 12,
+            marginBottom: 24,
+          }}
+        >
+          <Input
+            style={{
+              borderColor: "#000",
+              borderWidth: 0.51,
+              borderRadius: 6,
+              width: "50%",
+            }}
+            placeholder="Repetições"
+            onChangeText={setReps}
+            value={reps}
+          />
+          <Input
+            style={{
+              borderColor: "#000",
+              borderWidth: 0.51,
+              borderRadius: 6,
+              width: "50%",
+            }}
+            placeholder="Peso"
+            onChangeText={setKilos}
+            value={kilos}
+          />
         </View>
-    )
+      </View>
+      <View style={styles.buttonWrapper}>
+        <Button title="Adicionar Exercício" onPress={handleAdd} />
+        <Button title="Limpar" onPress={onClear} />
+      </View>
+      {
+        items.length === 0 ? (
+        <View>
+          <Text style={styles.empty}>Nenhum exercício cadastrado.</Text>
+        </View>
+        ) : (
+          <FlatList
+            data={items}
+            keyExtractor={(item) => item.title}
+            renderItem={({ item }) => (
+              <Item title={item.title} reps={item.reps} kilo={item.kilos} onRemove={() => handleRemove(item.id)}/>
+            )}
+          ></FlatList>
+        )
+      }
+    </View>
+  );
 }

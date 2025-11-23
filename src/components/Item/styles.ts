@@ -15,6 +15,8 @@ export const styles = StyleSheet.create({
         alignItems: "center",
         justifyContent: "space-between",
         padding: 6,
+        paddingLeft: 8,
+        paddingRight: 20
     },
     title: {
         fontSize: 18,
