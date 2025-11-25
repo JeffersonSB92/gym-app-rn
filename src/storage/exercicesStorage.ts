@@ -6,7 +6,7 @@ export type ExerciceStorage = {
     id: string,
     title: string,
     reps: string,
-    kilos: string
+    kilo: string
 }
 
 async function get(): Promise<ExerciceStorage[]> {
@@ -49,9 +49,27 @@ async function clear(): Promise<void> {
     }
 }
 
+async function update(
+    id: string,
+    updated: { title: string; reps: string; kilo: string }
+): Promise<ExerciceStorage[]> {
+
+    const exercices = await get()
+
+    const updatedList = exercices.map(exercice =>
+        exercice.id === id
+            ? { ...exercice, ...updated }
+            : exercice
+    )
+
+    await save(updatedList)
+    return updatedList
+}
+
 export const exercicesStorage = {
     get,
     add,
     remove,
     clear,
+    update
 }

@@ -27,5 +27,38 @@ export const styles = StyleSheet.create({
         fontWeight: 500,
         fontStyle: "italic",
         textDecorationLine: "line-through"
-    }
+    },
+    icons: {
+        flexDirection: "row",
+        gap: 24
+    },
+    input: {
+        borderWidth: 1,
+        borderColor: "#ccc",
+        padding: 10,
+        marginBottom: 10,
+        borderRadius: 6
+    },
+    
+    cancelButton: {
+        flex: 1,
+        backgroundColor: "red",
+        padding: 12,
+        borderRadius: 6,
+        alignItems: "center"
+    },
+    
+    saveButton: {
+        flex: 1,
+        backgroundColor: "#2ecc71",
+        padding: 12,
+        borderRadius: 6,
+        alignItems: "center"
+    },
+    
+    checkedTitle: {
+        textDecorationLine: "line-through",
+        fontStyle: "italic",
+        fontSize: 18
+    },
 })

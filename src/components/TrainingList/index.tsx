@@ -11,7 +11,7 @@ export function TrainingList() {
   const [items, setItems] = useState<ExerciceStorage[]>([]);
   const [title, setTitle] = useState("");
   const [reps, setReps] = useState("");
-  const [kilos, setKilos] = useState("");
+  const [kilo, setKilo] = useState("");
 
   useEffect(() => {
     getData();
@@ -31,7 +31,7 @@ export function TrainingList() {
       id: Math.random().toString(36).substring(2),
       title,
       reps,
-      kilos,
+      kilo,
     };
 
     const updated = await exercicesStorage.add(newItem);
@@ -39,10 +39,15 @@ export function TrainingList() {
 
     setTitle("");
     setReps("");
-    setKilos("");
+    setKilo("");
   }
 
-    async function handleRemove(id: string) {
+  async function handleEdit(id: string, updated: any) {
+    const updatedList = await exercicesStorage.update(id, updated);
+    setItems(updatedList);
+  }
+
+  async function handleRemove(id: string) {
     try {
       await exercicesStorage.remove(id)
       const updated = await exercicesStorage.get();
@@ -106,8 +111,8 @@ export function TrainingList() {
               width: "50%",
             }}
             placeholder="Peso"
-            onChangeText={setKilos}
-            value={kilos}
+            onChangeText={setKilo}
+            value={kilo}
           />
         </View>
       </View>
@@ -117,15 +122,15 @@ export function TrainingList() {
       </View>
       {
         items.length === 0 ? (
-        <View>
-          <Text style={styles.empty}>Nenhum exercício cadastrado.</Text>
-        </View>
+          <View>
+            <Text style={styles.empty}>Nenhum exercício cadastrado.</Text>
+          </View>
         ) : (
           <FlatList
             data={items}
             keyExtractor={(item) => item.title}
             renderItem={({ item }) => (
-              <Item title={item.title} reps={item.reps} kilo={item.kilos} onRemove={() => handleRemove(item.id)}/>
+              <Item title={item.title} reps={item.reps} kilo={item.kilo} onEdit={(updated) => handleEdit(item.id, updated)} onRemove={() => handleRemove(item.id)} />
             )}
           ></FlatList>
         )
