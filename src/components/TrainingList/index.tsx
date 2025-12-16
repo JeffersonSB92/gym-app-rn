@@ -6,6 +6,12 @@ import { Input } from "../Input";
 
 import { exercicesStorage, ExerciceStorage } from "@/storage/exercicesStorage";
 import { useState, useEffect } from "react";
+import { useRoute } from "@react-navigation/native";
+
+type RouteParams = {
+  workoutId: string;
+  workoutName: string; // Opcional, para mostrar o titulo na tela
+}
 
 export function TrainingList() {
   const [items, setItems] = useState<ExerciceStorage[]>([]);
@@ -13,12 +19,15 @@ export function TrainingList() {
   const [reps, setReps] = useState("");
   const [kilo, setKilo] = useState("");
 
+  const route = useRoute();
+  const { workoutId } = route.params as RouteParams;
+
   useEffect(() => {
     getData();
-  }, []);
+  }, [workoutId]);
 
   async function getData() {
-    const data = await exercicesStorage.get();
+    const data = await exercicesStorage.get(workoutId);
     setItems(data);
   }
 
@@ -34,7 +43,7 @@ export function TrainingList() {
       kilo,
     };
 
-    const updated = await exercicesStorage.add(newItem);
+    const updated = await exercicesStorage.add(workoutId, newItem);
     setItems(updated); // <-- ATUALIZA A LISTA NA TELA
 
     setTitle("");
@@ -43,14 +52,14 @@ export function TrainingList() {
   }
 
   async function handleEdit(id: string, updated: any) {
-    const updatedList = await exercicesStorage.update(id, updated);
+    const updatedList = await exercicesStorage.update(workoutId, id, updated);
     setItems(updatedList);
   }
 
   async function handleRemove(id: string) {
     try {
-      await exercicesStorage.remove(id)
-      const updated = await exercicesStorage.get();
+      await exercicesStorage.remove(workoutId, id)
+      const updated = await exercicesStorage.get(workoutId);
       setItems(updated);
     } catch (err) {
       console.log(err)
@@ -60,7 +69,7 @@ export function TrainingList() {
 
   async function onClear() {
     try {
-      await exercicesStorage.clear();
+      await exercicesStorage.clear(workoutId);
       setItems([]);
     } catch (err) {
       console.log(err);

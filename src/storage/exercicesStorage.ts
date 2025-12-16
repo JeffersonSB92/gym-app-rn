@@ -1,7 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage"
 
-const EXERCICES_STORAGE_KEY = "@gym:exercices"
-
 export type ExerciceStorage = {
     id: string,
     title: string,
@@ -9,52 +7,54 @@ export type ExerciceStorage = {
     kilo: string
 }
 
-async function get(): Promise<ExerciceStorage[]> {
-    try {
-        const storage = await AsyncStorage.getItem(EXERCICES_STORAGE_KEY)
+const getKey = (workoutId: string) => `@gym:exercices:${workoutId}`
 
+async function get(workoutId: string): Promise<ExerciceStorage[]> {
+    try {
+        const storage = await AsyncStorage.getItem(getKey(workoutId))
         return storage ? JSON.parse(storage) : []
     } catch (err) {
         throw new Error("EXERCICES_GET: " + err)
     }
 }
 
-async function save(exercices: ExerciceStorage[]): Promise<void> {
+async function save(workoutId: string, exercices: ExerciceStorage[]): Promise<void> {
     try {
-        await AsyncStorage.setItem(EXERCICES_STORAGE_KEY, JSON.stringify(exercices))
+        await AsyncStorage.setItem(getKey(workoutId), JSON.stringify(exercices))
     } catch (err) {
         throw new Error("EXERCICES_SAVE: " + err)
     }
 }
 
-async function add(newExercice: ExerciceStorage): Promise<ExerciceStorage[]> {
-    const exercices = await get()
+async function add(workoutId:string ,newExercice: ExerciceStorage): Promise<ExerciceStorage[]> {
+    const exercices = await get(workoutId)
     const updatedExercices = [...exercices, newExercice]
-    await save(updatedExercices)
+    await save(workoutId, updatedExercices)
 
     return updatedExercices
 }
 
-async function remove(id: string): Promise<void> {
-    const exercices = await get()
+async function remove(workoutId:string, id: string): Promise<void> {
+    const exercices = await get(workoutId)
     const updatedExercices = exercices.filter((exercice) => exercice.id !== id)
-    await save(updatedExercices)
+    await save(workoutId, updatedExercices)
 }
 
-async function clear(): Promise<void> {
+async function clear(workoutId: string): Promise<void> {
     try {
-        await AsyncStorage.removeItem(EXERCICES_STORAGE_KEY)
+        await AsyncStorage.removeItem(getKey(workoutId))
     } catch (err) {
         throw new Error("EXERCICES_CLEAR: " + err)
     }
 }
 
 async function update(
+    workoutId: string,
     id: string,
     updated: { title: string; reps: string; kilo: string }
 ): Promise<ExerciceStorage[]> {
 
-    const exercices = await get()
+    const exercices = await get(workoutId)
 
     const updatedList = exercices.map(exercice =>
         exercice.id === id
@@ -62,7 +62,7 @@ async function update(
             : exercice
     )
 
-    await save(updatedList)
+    await save(workoutId, updatedList)
     return updatedList
 }
 
